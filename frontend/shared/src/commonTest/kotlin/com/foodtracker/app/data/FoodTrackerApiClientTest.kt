@@ -12,7 +12,9 @@ import io.ktor.http.headersOf
 import io.ktor.utils.io.ByteReadChannel
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -618,6 +620,32 @@ class FoodTrackerApiClientTest {
 
         assertEquals(HttpMethod.Delete, method)
         assertEquals("/api/weight/9", path)
+    }
+
+    @Test
+    fun `editMeal sends items, type and notes, with null notes to clear them`() = runBlocking {
+        var sentMethod: HttpMethod? = null
+        var sentPath: String? = null
+        var sentBody = ""
+        val api = capturingClient(
+            """{"id":3,"occurredAt":"2026-01-01T08:00:00.000Z","createdAt":"2026-01-01T08:00:01.000Z",""" +
+                """"mealType":"dinner","items":[],"totalCalories":0,"totalProteinGrams":0,"totalFatGrams":0,"totalCarbsGrams":0}""",
+        ) { request ->
+            sentMethod = request.method
+            sentPath = request.url.encodedPath
+            sentBody = runBlocking { request.body.toByteArray().decodeToString() }
+        }
+        val item = MealItem("Banana", 120.0, Confidence.HIGH, 105.0, 1.3, 0.4, 27.0)
+
+        api.editMeal(3, EditMealRequest(items = listOf(item), mealType = MealType.DINNER, notes = null))
+
+        assertEquals(HttpMethod.Patch, sentMethod)
+        assertEquals("/api/meals/3", sentPath)
+        val body = Json.parseToJsonElement(sentBody).jsonObject
+        assertEquals(setOf("items", "mealType", "notes"), body.keys)
+        assertEquals(JsonNull, body["notes"])
+        assertEquals(JsonPrimitive("dinner"), body["mealType"])
+        assertEquals(1, body["items"]!!.jsonArray.size)
     }
 
     @Test

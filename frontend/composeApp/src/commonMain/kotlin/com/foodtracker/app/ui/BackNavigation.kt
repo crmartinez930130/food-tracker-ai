@@ -28,13 +28,17 @@ fun appendDictation(current: String, dictated: String): String {
     return joined.take(MAX_DESCRIPTION_LENGTH)
 }
 
-/** What system back does on the review screen, which never leaves without confirmation. */
-enum class ReviewBack { IGNORE, DISMISS_PROMPT, SHOW_PROMPT }
+/**
+ * What system back (or the close action) does on the review screen. A new meal never leaves without
+ * confirmation; a saved meal being edited leaves right away when nothing changed ([needsConfirmation]).
+ */
+enum class ReviewBack { IGNORE, DISMISS_PROMPT, SHOW_PROMPT, LEAVE }
 
-fun reviewBackAction(isSaving: Boolean, isDiscardPromptShown: Boolean): ReviewBack = when {
+fun reviewBackAction(isSaving: Boolean, isDiscardPromptShown: Boolean, needsConfirmation: Boolean = true): ReviewBack = when {
     // Handled-but-ignored rather than disabled: a disabled handler would let back reach the
     // activity and close the app mid-save.
     isSaving -> ReviewBack.IGNORE
     isDiscardPromptShown -> ReviewBack.DISMISS_PROMPT
-    else -> ReviewBack.SHOW_PROMPT
+    needsConfirmation -> ReviewBack.SHOW_PROMPT
+    else -> ReviewBack.LEAVE
 }

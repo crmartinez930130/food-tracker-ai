@@ -35,6 +35,7 @@ import com.foodtracker.app.ui.CaptureScreen
 import com.foodtracker.app.ui.GoalsScreen
 import com.foodtracker.app.ui.MainScreen
 import com.foodtracker.app.ui.ReviewCapture
+import com.foodtracker.app.ui.ReviewMode
 import com.foodtracker.app.ui.ReviewScreen
 import com.foodtracker.app.ui.Screen
 import com.foodtracker.app.ui.TransitionDirection
@@ -118,10 +119,9 @@ fun App(
                             val capture = remember { appState.pendingCapture }
                             if (analysis != null) {
                                 ReviewScreen(
-                                    initialAnalysis = analysis,
+                                    mode = remember { ReviewMode.New(analysis, occurredAt = capture?.capturedAt, clientId = capture?.clientId) },
                                     outbox = outboxRepository,
-                                    occurredAt = capture?.capturedAt,
-                                    clientId = capture?.clientId,
+                                    apiClient = apiClient,
                                     onSaved = {
                                         // Saved or queued as a meal: the capture and its photo aren't needed anymore.
                                         capture?.let { appScope.launch { captureRepository.complete(it.id) } }
@@ -131,6 +131,14 @@ fun App(
                                 )
                             }
                         }
+
+                        is Screen.EditMeal -> ReviewScreen(
+                            mode = remember(screen.meal) { ReviewMode.Edit(screen.meal) },
+                            outbox = outboxRepository,
+                            apiClient = apiClient,
+                            onSaved = { appState.closeEditMeal() },
+                            onCancel = { appState.closeEditMeal() },
+                        )
 
                         is Screen.Goals -> GoalsScreen(
                             apiClient = apiClient,
@@ -143,6 +151,7 @@ fun App(
                             outbox = outboxRepository,
                             captureRepository = captureRepository,
                             onReviewCapture = { analysis, capture -> appState.openReview(analysis, capture) },
+                            onEditMeal = { appState.openEditMeal(it) },
                             date = screen.date,
                             onBack = { appState.closeDayDetail() },
                             onEditGoal = { appState.openGoals() },
@@ -168,6 +177,7 @@ fun App(
                             outbox = outboxRepository,
                             captureRepository = captureRepository,
                             onReviewCapture = { analysis, capture -> appState.openReview(analysis, capture) },
+                            onEditMeal = { appState.openEditMeal(it) },
                             snapshots = snapshotRepository,
                             historyMonth = appState.historyMonth,
                             onHistoryMonthChange = { appState.historyMonth = it },

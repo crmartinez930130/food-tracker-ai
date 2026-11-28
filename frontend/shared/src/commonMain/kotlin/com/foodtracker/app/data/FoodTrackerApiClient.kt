@@ -133,6 +133,16 @@ class FoodTrackerApiClient(
             .parseOrThrow()
     }
 
+    /** Replaces a saved meal's foods, type and notes; the backend recomputes its totals. */
+    suspend fun editMeal(id: Int, request: EditMealRequest): MealEntry {
+        return httpClient
+            .patch("$baseUrl/api/meals/$id") {
+                contentType(ContentType.Application.Json)
+                setBody(request)
+            }
+            .parseOrThrow()
+    }
+
     suspend fun deleteMeal(id: Int) {
         httpClient.delete("$baseUrl/api/meals/$id").parseOrThrow<Unit>()
     }

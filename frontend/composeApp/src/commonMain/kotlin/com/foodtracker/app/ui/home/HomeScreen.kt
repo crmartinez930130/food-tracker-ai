@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.foodtracker.app.data.FoodTrackerApiClient
 import com.foodtracker.app.data.MealAnalysis
+import com.foodtracker.app.data.MealEntry
 import com.foodtracker.app.data.cache.CaptureQueueRepository
 import com.foodtracker.app.data.cache.DayRepository
 import com.foodtracker.app.data.cache.OutboxRepository
@@ -49,6 +50,8 @@ fun HomeScreen(
     outbox: OutboxRepository,
     captureRepository: CaptureQueueRepository,
     onReviewCapture: (MealAnalysis, ReviewCapture) -> Unit,
+    /** Opens a saved meal for editing (not one still waiting in the offline queue). */
+    onEditMeal: (MealEntry) -> Unit,
     onEditGoal: () -> Unit,
     onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,
@@ -64,6 +67,7 @@ fun HomeScreen(
             outbox = outbox,
             captureRepository = captureRepository,
             onReviewCapture = onReviewCapture,
+            onEditMeal = onEditMeal,
             date = today,
             today = today,
             onEditGoal = onEditGoal,

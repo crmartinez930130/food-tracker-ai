@@ -1,6 +1,7 @@
 package com.foodtracker.app.ui
 
 import com.foodtracker.app.data.MealAnalysis
+import com.foodtracker.app.data.MealEntry
 import com.foodtracker.app.ui.summary.SummaryPeriod
 import com.foodtracker.app.ui.summary.SummaryView
 import kotlin.test.Test
@@ -123,5 +124,48 @@ class AppStateTest {
         val analysis = MealAnalysis(items = emptyList(), totalCalories = 0.0, totalProteinGrams = 0.0, totalFatGrams = 0.0, totalCarbsGrams = 0.0)
 
         assertEquals(null, AppState().apply { openReview(analysis) }.pendingCapture)
+    }
+
+    private val meal = MealEntry(
+        id = 9,
+        occurredAt = "2026-10-12T12:00:00.000Z",
+        createdAt = "2026-10-12T12:00:01.000Z",
+        items = emptyList(),
+        totalCalories = 0.0,
+        totalProteinGrams = 0.0,
+        totalFatGrams = 0.0,
+        totalCarbsGrams = 0.0,
+    )
+
+    @Test
+    fun `a meal edited from Home goes back to Home`() {
+        val state = AppState()
+
+        state.openEditMeal(meal)
+        assertEquals(Screen.EditMeal(meal, returnTo = Screen.Main()), state.screen)
+        state.closeEditMeal()
+
+        assertEquals(Screen.Main(), state.screen)
+    }
+
+    @Test
+    fun `a meal edited from a day's detail goes back to it, and the detail still goes back to History`() {
+        val state = AppState().apply { openMain(MainTab.HISTORY); openDayDetail("2026-10-12") }
+
+        state.openEditMeal(meal)
+        state.closeEditMeal()
+        assertEquals(Screen.DayDetail("2026-10-12", returnTo = Screen.Main(MainTab.HISTORY)), state.screen)
+        state.closeDayDetail()
+
+        assertEquals(Screen.Main(MainTab.HISTORY), state.screen)
+    }
+
+    @Test
+    fun `a reminder tap while editing a meal keeps the edit`() {
+        val state = AppState().apply { openEditMeal(meal) }
+
+        state.openCaptureFromReminder()
+
+        assertEquals(Screen.EditMeal(meal, returnTo = Screen.Main()), state.screen)
     }
 }

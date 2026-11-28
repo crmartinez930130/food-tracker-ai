@@ -130,6 +130,16 @@
     <string name="review_fat_g">Fat (g)</string>
     <string name="review_carbs_g">Carbs (g)</string>
     <string name="review_confidence">Confidence: %1$s</string>
+    <string name="review_add_food">Add food</string>
+    <string name="review_name_required">Give it a name</string>
+    <string name="edit_meal_title">Edit meal</string>
+    <string name="edit_no_food">This meal has no foods left. Add one or delete it.</string>
+    <string name="edit_delete_meal">Delete meal</string>
+    <string name="edit_delete_confirm_title">Delete this meal?</string>
+    <string name="edit_delete_confirm_text">You removed every food, so the meal will be deleted from the day.</string>
+    <string name="edit_discard_title">Discard your changes?</string>
+    <string name="edit_discard_text">The meal will stay as it was.</string>
+    <string name="error_update_meal">Couldn't save the changes: %1$s</string>
     <string name="confidence_low">low</string>
     <string name="confidence_medium">medium</string>
     <string name="confidence_high">high</string>

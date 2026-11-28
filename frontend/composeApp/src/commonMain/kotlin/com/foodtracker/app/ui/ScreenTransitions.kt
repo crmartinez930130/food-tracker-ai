@@ -6,7 +6,8 @@ import androidx.compose.runtime.Composable
 fun screenDepth(screen: Screen): Int = when (screen) {
     is Screen.Main -> 0
     Screen.Capture, Screen.Goals, Screen.Settings, is Screen.DayDetail -> 1
-    Screen.Review, Screen.Reminders, Screen.DesignSample -> 2
+    // Editing opens from Home (0) or a day's detail (1): deeper than both, like Review.
+    Screen.Review, Screen.Reminders, Screen.DesignSample, is Screen.EditMeal -> 2
 }
 
 enum class TransitionDirection { FORWARD, BACK, FADE }
