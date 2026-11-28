@@ -86,6 +86,17 @@ data class UpdateMealRequest(
     @EncodeDefault(EncodeDefault.Mode.NEVER) val mealType: MealType? = null,
 )
 
+/**
+ * Body for editing a saved meal: replaces its foods, type and notes as a whole. Every field is sent,
+ * nulls included, so a null [notes] or [mealType] clears it on the backend.
+ */
+@Serializable
+data class EditMealRequest(
+    val items: List<MealItem>,
+    val mealType: MealType?,
+    val notes: String?,
+)
+
 @Serializable
 data class NutritionTotals(
     val totalCalories: Double,

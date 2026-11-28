@@ -88,6 +88,7 @@ import food_tracker_frontend.composeapp.generated.resources.calorie_ring_over
 import food_tracker_frontend.composeapp.generated.resources.day_calories_title
 import food_tracker_frontend.composeapp.generated.resources.default_goal_hint
 import food_tracker_frontend.composeapp.generated.resources.edit_daily_goal
+import food_tracker_frontend.composeapp.generated.resources.edit_meal_title
 import food_tracker_frontend.composeapp.generated.resources.error_delete_meal
 import food_tracker_frontend.composeapp.generated.resources.error_load_day
 import food_tracker_frontend.composeapp.generated.resources.error_update_favorite
@@ -178,6 +179,8 @@ fun DayContent(
     outbox: OutboxRepository,
     captureRepository: CaptureQueueRepository,
     onReviewCapture: (MealAnalysis, ReviewCapture) -> Unit,
+    /** Opens a saved meal for editing (not one still waiting in the offline queue). */
+    onEditMeal: (MealEntry) -> Unit,
     date: String,
     today: String,
     onEditGoal: () -> Unit,
@@ -439,6 +442,7 @@ fun DayContent(
                                     meals = mealsOfType,
                                     pendingMealIds = shownDay.pendingMealIds,
                                     onToggleFavorite = ::toggleFavorite,
+                                    onEdit = onEditMeal,
                                     onDelete = { deleteMeal(it.id) },
                                 )
                             }
@@ -556,6 +560,7 @@ private fun MealGroupCard(
     meals: List<MealEntry>,
     pendingMealIds: Set<Int>,
     onToggleFavorite: (MealEntry) -> Unit,
+    onEdit: (MealEntry) -> Unit,
     onDelete: (MealEntry) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -585,6 +590,7 @@ private fun MealGroupCard(
                     meal,
                     isPending = meal.id in pendingMealIds,
                     onToggleFavorite = { onToggleFavorite(meal) },
+                    onEdit = { onEdit(meal) },
                     onDelete = { onDelete(meal) },
                 )
             }
@@ -597,11 +603,20 @@ private fun MealRow(
     meal: MealEntry,
     isPending: Boolean,
     onToggleFavorite: () -> Unit,
+    onEdit: () -> Unit,
     onDelete: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Row(modifier = modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Column(modifier = Modifier.weight(1f)) {
+        // Tapping the meal opens it for editing; a queued one isn't stored yet, so there's nothing to edit.
+        val editLabel = stringResource(Res.string.edit_meal_title)
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .clip(MaterialTheme.shapes.small)
+                .clickable(enabled = !isPending, onClickLabel = editLabel, onClick = onEdit)
+                .padding(vertical = 4.dp),
+        ) {
             Text(
                 meal.items.joinToString(", ") { it.name }.ifBlank { stringResource(Res.string.no_items) },
                 style = MaterialTheme.typography.bodyLarge,

@@ -1,5 +1,6 @@
 package com.foodtracker.app.ui
 
+import com.foodtracker.app.data.MealEntry
 import com.foodtracker.app.ui.components.BadgeShape
 import com.foodtracker.app.ui.components.animationsDisabled
 import com.foodtracker.app.ui.components.badgeShapeFor
@@ -33,5 +34,14 @@ class MotionRulesTest {
         assertEquals(TransitionDirection.BACK, transitionDirection(Screen.Reminders, Screen.Settings))
         assertEquals(TransitionDirection.FADE, transitionDirection(Screen.Capture, Screen.Goals))
         assertEquals(TransitionDirection.FORWARD, transitionDirection(Screen.Main(MainTab.HISTORY), Screen.DayDetail("2026-10-12", Screen.Main(MainTab.HISTORY))))
+    }
+
+    @Test
+    fun `editing a meal slides in from Home and from a day's detail, and back slides out`() {
+        val meal = MealEntry(id = 1, occurredAt = "2026-10-12T12:00:00Z", createdAt = "2026-10-12T12:00:00Z", items = emptyList(), totalCalories = 0.0, totalProteinGrams = 0.0, totalFatGrams = 0.0, totalCarbsGrams = 0.0)
+        val detail = Screen.DayDetail("2026-10-12", Screen.Main(MainTab.HISTORY))
+        assertEquals(TransitionDirection.FORWARD, transitionDirection(Screen.Main(), Screen.EditMeal(meal, Screen.Main())))
+        assertEquals(TransitionDirection.FORWARD, transitionDirection(detail, Screen.EditMeal(meal, detail)))
+        assertEquals(TransitionDirection.BACK, transitionDirection(Screen.EditMeal(meal, detail), detail))
     }
 }

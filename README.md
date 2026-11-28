@@ -43,7 +43,7 @@ Personal and single-user: the app talks to a small backend that runs on your own
 ## Features
 
 - 📸 **Photo analysis** — Claude's vision model breaks a meal photo down into foods with estimated grams, calories, protein, fat and carbs. Add photos of packages or labels, a typed or dictated description, or a portion size to sharpen the estimate.
-- ✏️ **Review before saving** — nothing goes into your history until you check it. Edit any item, and correct saved meals later.
+- ✏️ **Review before saving** — nothing goes into your history until you check it. Edit, remove or add foods by hand, and later tap any saved meal to fix its foods, type or notes.
 - 🎯 **Goals** — daily targets for calories, macros and water; Home shows how today is going.
 - 📅 **History** — a month calendar colored by how each day went, with a detail screen for any day.
 - 📊 **Summaries** — weekly and monthly averages, macros and a daily calories chart.

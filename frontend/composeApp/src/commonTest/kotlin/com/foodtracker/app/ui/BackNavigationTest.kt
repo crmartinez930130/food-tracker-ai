@@ -37,4 +37,11 @@ class BackNavigationTest {
         assertEquals(ReviewBack.IGNORE, reviewBackAction(isSaving = true, isDiscardPromptShown = false))
         assertEquals(ReviewBack.IGNORE, reviewBackAction(isSaving = true, isDiscardPromptShown = true))
     }
+
+    @Test
+    fun `review back leaves without asking when an edit has no changes`() {
+        assertEquals(ReviewBack.LEAVE, reviewBackAction(isSaving = false, isDiscardPromptShown = false, needsConfirmation = false))
+        assertEquals(ReviewBack.SHOW_PROMPT, reviewBackAction(isSaving = false, isDiscardPromptShown = false, needsConfirmation = true))
+        assertEquals(ReviewBack.IGNORE, reviewBackAction(isSaving = true, isDiscardPromptShown = false, needsConfirmation = false))
+    }
 }

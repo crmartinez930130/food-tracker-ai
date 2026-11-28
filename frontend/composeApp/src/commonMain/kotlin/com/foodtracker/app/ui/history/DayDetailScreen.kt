@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.backhandler.BackHandler
 import com.foodtracker.app.data.FoodTrackerApiClient
 import com.foodtracker.app.data.MealAnalysis
+import com.foodtracker.app.data.MealEntry
 import com.foodtracker.app.data.cache.CaptureQueueRepository
 import com.foodtracker.app.data.cache.DayRepository
 import com.foodtracker.app.data.cache.OutboxRepository
@@ -36,6 +37,8 @@ fun DayDetailScreen(
     outbox: OutboxRepository,
     captureRepository: CaptureQueueRepository,
     onReviewCapture: (MealAnalysis, ReviewCapture) -> Unit,
+    /** Opens a saved meal for editing (not one still waiting in the offline queue). */
+    onEditMeal: (MealEntry) -> Unit,
     date: String,
     onBack: () -> Unit,
     onEditGoal: () -> Unit,
@@ -61,6 +64,7 @@ fun DayDetailScreen(
             outbox = outbox,
             captureRepository = captureRepository,
             onReviewCapture = onReviewCapture,
+            onEditMeal = onEditMeal,
             date = date,
             today = currentLocalDateTime().date.toString(),
             onEditGoal = onEditGoal,

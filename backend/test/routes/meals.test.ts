@@ -421,6 +421,31 @@ describe("PATCH /api/meals/:id", () => {
     expect(patched.status).toBe(200);
     expect(patched.body.mealType).toBe("snack");
   });
+
+  it("replaces the items, recomputes the totals and keeps time and favorite (app edit)", async () => {
+    const { app } = buildTestApp();
+    const created = await request(app)
+      .post("/api/meals")
+      .send({ items: [sampleItem], notes: "lunch", mealType: "snack", occurredAt: "2026-01-05T12:00:00.000Z" });
+    await request(app).patch(`/api/meals/${created.body.id}`).send({ isFavorite: true });
+    const banana = { name: "Banana", estimatedGrams: 120, confidence: "high", calories: 105, proteinGrams: 1.3, fatGrams: 0.4, carbsGrams: 27 };
+
+    const patched = await request(app)
+      .patch(`/api/meals/${created.body.id}`)
+      .send({ items: [{ ...sampleItem, calories: 200 }, banana], mealType: "dinner", notes: null });
+
+    expect(patched.status).toBe(200);
+    expect(patched.body.id).toBe(created.body.id);
+    expect(patched.body.items.map((i: { name: string }) => i.name)).toEqual(["Grilled chicken breast", "Banana"]);
+    expect(patched.body.totalCalories).toBeCloseTo(305);
+    expect(patched.body.mealType).toBe("dinner");
+    expect(patched.body.notes).toBeNull();
+    expect(patched.body.occurredAt).toBe("2026-01-05T12:00:00.000Z");
+    expect(patched.body.isFavorite).toBe(true);
+
+    const summary = await request(app).get("/api/summary/daily").query({ date: "2026-01-05" });
+    expect(summary.body.totalCalories).toBeCloseTo(305);
+  });
 });
 
 describe("DELETE /api/meals/:id", () => {

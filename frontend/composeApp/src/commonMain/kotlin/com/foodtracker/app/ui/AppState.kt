@@ -4,6 +4,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.foodtracker.app.data.MealAnalysis
+import com.foodtracker.app.data.MealEntry
 import com.foodtracker.app.ui.history.firstOfMonth
 import com.foodtracker.app.ui.summary.SummaryView
 import com.foodtracker.app.util.currentLocalDateTime
@@ -22,6 +23,9 @@ sealed interface Screen {
 
     /** One day's full content; back returns to [returnTo] (History, or Summary from #44). */
     data class DayDetail(val date: String, val returnTo: Screen) : Screen
+
+    /** A saved meal being edited; leaving returns to [returnTo] (Home, or the day's detail). */
+    data class EditMeal(val meal: MealEntry, val returnTo: Screen) : Screen
 }
 
 /**
@@ -82,6 +86,15 @@ class AppState {
         (screen as? Screen.DayDetail)?.let { screen = it.returnTo }
     }
 
+    /** Edits [meal]; saving or leaving returns to the current screen (Home or a day's detail). */
+    fun openEditMeal(meal: MealEntry) {
+        screen = Screen.EditMeal(meal, returnTo = screen)
+    }
+
+    fun closeEditMeal() {
+        (screen as? Screen.EditMeal)?.let { screen = it.returnTo }
+    }
+
     fun openSettings() {
         screen = Screen.Settings
     }
@@ -103,7 +116,7 @@ class AppState {
     fun openCaptureFromReminder() {
         when (screen) {
             is Screen.Main, is Screen.DayDetail, Screen.Goals, Screen.Settings, Screen.Reminders, Screen.DesignSample -> openCapture()
-            Screen.Capture, Screen.Review -> Unit
+            Screen.Capture, Screen.Review, is Screen.EditMeal -> Unit
         }
     }
 
